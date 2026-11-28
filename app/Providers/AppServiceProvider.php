@@ -20,5 +20,9 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
             ->by($request->user()?->id ?: $request->ip()));
+
+        // Each guest sign-in creates a sandbox tenant: keep it cheap to abuse-proof.
+        RateLimiter::for('guest', fn (Request $request) => Limit::perHour(20)->by($request->ip()));
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
     }
 }

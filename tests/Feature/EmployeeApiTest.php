@@ -36,6 +36,40 @@ class EmployeeApiTest extends ApiTestCase
             ->assertJsonPath('meta.total', 2);
     }
 
+    public function test_admin_can_delete_an_employee(): void
+    {
+        $acme = $this->makeTenant('acme');
+        $employee = $this->makeEmployee($acme);
+        $user = $this->makeUser($acme, 'admin');
+
+        $this->actingInTenant($user, $acme)->deleteJson("/api/employees/{$employee->id}")->assertNoContent();
+
+        $this->assertDatabaseMissing('employees', ['id' => $employee->id]);
+    }
+
+    public function test_member_cannot_delete_an_employee(): void
+    {
+        $acme = $this->makeTenant('acme');
+        $employee = $this->makeEmployee($acme);
+        $user = $this->makeUser($acme, 'member');
+
+        $this->actingInTenant($user, $acme)->deleteJson("/api/employees/{$employee->id}")->assertForbidden();
+
+        $this->assertDatabaseHas('employees', ['id' => $employee->id]);
+    }
+
+    public function test_cannot_delete_another_tenants_employee(): void
+    {
+        $acme = $this->makeTenant('acme');
+        $globex = $this->makeTenant('globex');
+        $theirs = $this->makeEmployee($globex);
+        $user = $this->makeUser($acme, 'admin');
+
+        $this->actingInTenant($user, $acme)->deleteJson("/api/employees/{$theirs->id}")->assertNotFound();
+
+        $this->assertDatabaseHas('employees', ['id' => $theirs->id]);
+    }
+
     public function test_search_treats_like_wildcards_literally(): void
     {
         $acme = $this->makeTenant('acme');

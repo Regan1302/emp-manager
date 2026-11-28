@@ -10,6 +10,7 @@ use App\Models\Employee;
 use App\Services\EmployeeCodeGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -70,6 +71,16 @@ class EmployeeController extends Controller
         });
 
         return (new EmployeeResource($employee->load('department')))->response()->setStatusCode(201);
+    }
+
+    /** The id is looked up through the tenant scope, so another tenant's employee is a 404. */
+    public function destroy(int $employee): Response
+    {
+        Gate::authorize('delete', Employee::class);
+
+        Employee::query()->findOrFail($employee)->delete();
+
+        return response()->noContent();
     }
 
     /** @return array<string, int> */

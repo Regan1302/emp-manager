@@ -24,4 +24,9 @@ class EmployeePolicy
     {
         return (bool) $this->context->role()?->can('employees.import');
     }
+
+    public function delete(User $user): bool
+    {
+        return (bool) $this->context->role()?->can('employees.delete');
+    }
 }

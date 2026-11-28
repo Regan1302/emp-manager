@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 | Public
 */
 Route::post('auth/login', [AuthController::class, 'login']);
+Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::post('auth/guest', [AuthController::class, 'guest'])->middleware('throttle:guest');
 
 /*
 | Authenticated, not tied to a tenant
@@ -29,5 +31,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::get('employees/next-code', [EmployeeController::class, 'nextCode']);
         Route::post('employees', [EmployeeController::class, 'store']);
         Route::post('employees/import', [EmployeeImportController::class, 'store']);
+        Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->whereNumber('employee');
     });
 });

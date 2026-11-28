@@ -11,7 +11,7 @@ enum TenantRole: string
     public function permissions(): array
     {
         return match ($this) {
-            self::Admin => ['employees.view', 'employees.create', 'employees.import'],
+            self::Admin => ['employees.view', 'employees.create', 'employees.import', 'employees.delete'],
             self::Member => ['employees.view'],
         };
     }

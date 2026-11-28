@@ -14,6 +14,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'initials' => $this->initials(),
+            'is_guest' => (bool) $this->is_guest,
         ];
     }
 }
